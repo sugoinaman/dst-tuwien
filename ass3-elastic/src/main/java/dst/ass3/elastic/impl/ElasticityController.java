@@ -8,7 +8,6 @@ import dst.ass3.messaging.Region;
 
 public class ElasticityController implements IElasticityController {
 
-    // Max waiting times for all regions
     private final static long[] MAX_WAIT_TIMES= new long[Region.values().length];
     static {
         MAX_WAIT_TIMES[Region.AT_LINZ.ordinal()]= 30 * 1000L;

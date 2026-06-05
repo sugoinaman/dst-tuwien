@@ -29,10 +29,8 @@ public class RequestGateway implements IRequestGateway {
     @Override
     public void submitRequest(TripRequest request) {
         try {
-            // Serialize the request
             final var message = mapper.writeValueAsString(request);
 
-            // Publish the message
             final var queue = "dst." + request.getRegion().name().toLowerCase();
             channel.basicPublish("", queue, null, message.getBytes());
 

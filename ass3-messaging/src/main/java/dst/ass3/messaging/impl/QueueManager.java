@@ -25,7 +25,6 @@ public class QueueManager implements IQueueManager {
         try( final var channel = connection.createChannel()) {
             channel.exchangeDeclare(Constants.TOPIC_EXCHANGE, "topic");
 
-            // Create the queues
             for( final var queue : Constants.WORK_QUEUES) {
                 channel.queueDeclare(queue, false, false, false, null);
             }

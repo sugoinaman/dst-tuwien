@@ -34,25 +34,20 @@ public class EventProcessingEnvironment implements IEventProcessingEnvironment {
 
     @Override
     public void initialize(StreamExecutionEnvironment env) {
-        // Set up watermarking based on the event timestamp
         final var watermarkStrategy= WatermarkStrategy
                 .forGenerator(context -> new PunctuatedWatermarkGenerator())
                 .withTimestampAssigner((event, timestamp) -> event.getTimestamp());
 
-        // Create stream of life cycle events (state changes) for events with a set region
         final var lifeCycleEventStream = env
                 .addSource( new EventSourceFunction() )
                 .filter(info -> info.getRegion() != null)
                 .map(LifecycleEvent::new)
                 .assignTimestampsAndWatermarks(watermarkStrategy);
 
-        // Connect the life cycle event sink
         lifeCycleEventStream.addSink(lifecycleEventSink);
 
-        // Group events by their trip id
         final var keyedStream= lifeCycleEventStream.keyBy(LifecycleEvent::getTripId);
 
-        // Process events from normal requests: Consume pattern matches and detect timeouts
         final var timeoutOutputTag= new OutputTag<MatchingTimeoutWarning>("timedout") {};
         final var normalRequestsPatternStream= CEP.pattern( keyedStream, NormalRequestsPatternFunction.createPattern(timeout) );
         final var matchingDurationStream= normalRequestsPatternStream.process( new NormalRequestsPatternFunction(timeoutOutputTag) );
@@ -60,19 +55,16 @@ public class EventProcessingEnvironment implements IEventProcessingEnvironment {
         matchingDurationStream.addSink( matchingDurationSink );
         matchingDurationStream.getSideOutput(timeoutOutputTag).addSink( matchingTimeoutWarningSink );
 
-        // Process events from bad requests
         final var badRequestsPatternStream= CEP.pattern(keyedStream, BadRequestsPatternFunction.createPattern());
         final var tripFailedWarningStream= badRequestsPatternStream.process( new BadRequestsPatternFunction() );
 
         tripFailedWarningStream.addSink(tripFailedWarningSink);
 
-        // Combine the two error streams with an up-cast to Warning objects
         final var unionWarningStream= matchingDurationStream
                 .getSideOutput(timeoutOutputTag)
                 .map((MapFunction<MatchingTimeoutWarning, Warning>) event -> event)
                 .union( tripFailedWarningStream.map((MapFunction<TripFailedWarning, Warning>) event -> event) );
 
-        // Set up a window function that gets triggert whenever three warnings are received and generate an alert
         final var alertStream= unionWarningStream
                 .keyBy( warning -> warning.getRegion().name() )
                 .window(GlobalWindows.create())
@@ -88,7 +80,6 @@ public class EventProcessingEnvironment implements IEventProcessingEnvironment {
 
         alertStream.addSink(alertSink);
 
-        // Set up a window function that gets triggert every five matching durations and calculates their average
         final var averageMatchingDurationStream= matchingDurationStream
                 .keyBy( event -> event.getRegion().name() )
                 .window(GlobalWindows.create())
