@@ -23,6 +23,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 
 public class WorkloadMonitor implements IWorkloadMonitor {
+
     private static final Set<String> WORK_QUEUES = new HashSet<>(List.of(Constants.WORK_QUEUES));
 
     private final Client client;
