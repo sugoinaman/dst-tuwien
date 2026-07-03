@@ -1,3 +1,5 @@
+> Note: This repository contains my implementation work for the Distributed Systems Technologies course at TU Wien. Some assignment-provided materials, templates, or support files may belong to TU Wien/the course department and are included only as part of the project context. This repository is shared as a personal learning and portfolio reference.
+
 # Distributed Ride-Sharing Backend
 
 A Java-based backend project that models a ride-sharing platform using multiple persistence technologies and service-layer patterns.
