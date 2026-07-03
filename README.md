@@ -1,7 +1,25 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/KO57VmwD)
-DST SS 2026 - Assignment 3
-==========================
+# Distributed Ride-Sharing Backend
 
-You can find all details on the assignment [here](https://dsg.tuwien.ac.at/teaching/courses/dst/26/assignment-3.html).
+A Java-based backend project that models a ride-sharing platform using multiple persistence technologies and service-layer patterns.
 
-# dst-tuwien
+## Tech Stack
+
+- Java
+- Maven
+- JPA / Hibernate
+- jOOQ
+- PostgreSQL
+- MongoDB
+- Redis
+- Docker Compose
+- JUnit
+
+## Features
+
+- Domain model for riders, drivers, organizations, vehicles, trips and matches
+- Relational persistence with JPA/Hibernate
+- Type-safe SQL queries with jOOQ
+- Document-based location queries with MongoDB
+- Redis-based session/cache handling
+- Transaction handling and service-layer architecture
+- Integration tests with containerized services
